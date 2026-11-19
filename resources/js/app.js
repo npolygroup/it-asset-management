@@ -107,6 +107,90 @@ Alpine.data('menuGroup', (key, active, anyActive) => ({
 }));
 
 /**
+ * Sidebar collapse state. The layout's head script sets <html data-rail> from storage
+ * before paint (no flash); CSS (the `rail:` variant) does the rest.
+ */
+const desktop = window.matchMedia('(min-width: 64rem)');
+Alpine.store('rail', {
+    collapsed: document.documentElement.dataset.rail === 'collapsed',
+    toggle(force) {
+        this.collapsed = typeof force === 'boolean' ? force : !this.collapsed;
+        document.documentElement.dataset.rail = this.collapsed ? 'collapsed' : 'expanded';
+        try {
+            localStorage.setItem('itams:rail', this.collapsed ? 'collapsed' : 'expanded');
+        } catch (e) { /* storage unavailable: state lasts for this page only */ }
+    },
+    /** True when the sidebar is showing as the icon rail (collapsed, on a desktop-width screen). */
+    get active() {
+        return this.collapsed && desktop.matches;
+    },
+});
+
+/** Quick search over the sidebar menu; `haystacks` holds each top-level item's searchable text. */
+Alpine.data('navSearch', (haystacks = []) => ({
+    q: '',
+    matches(text) {
+        const needle = this.q.trim().toLowerCase();
+        return !needle || text.includes(needle);
+    },
+    get anyMatch() {
+        return haystacks.some((h) => this.matches(h));
+    },
+    focusSearch() {
+        if (Alpine.store('rail').active) Alpine.store('rail').toggle(false);
+        // Mobile: open the drawer first (`sidebar` lives on <body>) and wait for it to slide in.
+        if (!desktop.matches) this.sidebar = true;
+        setTimeout(() => this.$refs.search?.focus(), desktop.matches ? 30 : 320);
+    },
+}));
+
+/**
+ * One sidebar entry while the sidebar is an icon rail: a name tooltip, or for a group a
+ * flyout of its pages. Both are teleported to <body> and placed beside the tile.
+ */
+let railItemSeq = 0;
+Alpine.data('railItem', () => ({
+    fly: false,
+    style: '',
+    timer: null,
+    uid: ++railItemSeq,
+    railMode() {
+        return Alpine.store('rail').active;
+    },
+    show() {
+        if (!this.railMode()) return;
+        clearTimeout(this.timer);
+        window.dispatchEvent(new CustomEvent('rail-fly', { detail: this.uid }));
+        const r = this.$refs.anchor.getBoundingClientRect();
+        const place = (h = 0) => {
+            // Centre on the tile, but keep a tall flyout inside the window.
+            const mid = r.top + r.height / 2;
+            const top = h ? Math.min(Math.max(12 + h / 2, mid), window.innerHeight - 12 - h / 2) : mid;
+            this.style = `top:${top}px;left:${r.right + 16}px`;
+        };
+        place();
+        this.fly = true;
+        this.$nextTick(() => place(this.$refs.pop?.offsetHeight ?? 0));
+    },
+    hide() {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.fly = false; }, 140);
+    },
+    keep() {
+        clearTimeout(this.timer);
+    },
+    toggleFly() {
+        this.fly ? (this.fly = false) : this.show();
+    },
+    init() {
+        // Only one tooltip/flyout at a time; close them when the rail expands or the page scrolls.
+        window.addEventListener('rail-fly', (e) => { if (e.detail !== this.uid) this.fly = false; });
+        this.$watch('$store.rail.collapsed', () => { this.fly = false; });
+        window.addEventListener('resize', () => { this.fly = false; });
+    },
+}));
+
+/**
  * Confirmation dialog shared by <x-ui.confirm-form>.
  * Usage: dispatch 'confirm' with { title, message, confirmLabel, tone, form }.
  */

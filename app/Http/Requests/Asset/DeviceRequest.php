@@ -29,18 +29,28 @@ class DeviceRequest extends FormRequest
 
         return [
             'device_category_id' => $device === null ? ['required', 'integer'] : ['prohibited'],
+            'serial_number' => ['nullable', 'string', 'max:100', 'regex:'.self::IDENTIFIER_REGEX,
+                Rule::unique('devices', 'serial_number')->ignore($device)],
+            'asset_tag' => ['nullable', 'string', 'max:50', 'regex:'.self::IDENTIFIER_REGEX,
+                Rule::unique('devices', 'asset_tag')->ignore($device)],
+            'mac_address' => ['nullable', 'mac_address'],
+        ] + self::sharedRules();
+    }
+
+    /** Allowed characters for serial numbers and asset tags. */
+    public const IDENTIFIER_REGEX = '/^[A-Za-z0-9\-_\/. ]+$/';
+
+    /** Fields that are the same for every device of a batch (also used by bulk registration). */
+    public static function sharedRules(): array
+    {
+        return [
             'name' => ['required', 'string', 'max:150'],
             'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')],
             'model' => ['nullable', 'string', 'max:100'],
-            'serial_number' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9\-_\/. ]+$/',
-                Rule::unique('devices', 'serial_number')->ignore($device)],
-            'asset_tag' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9\-_\/. ]+$/',
-                Rule::unique('devices', 'asset_tag')->ignore($device)],
             'processor' => ['nullable', 'string', 'max:100'],
             'ram' => ['nullable', 'string', 'max:50'],
             'storage' => ['nullable', 'string', 'max:100'],
             'operating_system' => ['nullable', 'string', 'max:100'],
-            'mac_address' => ['nullable', 'mac_address'],
             'purchase_date' => ['nullable', 'date', 'before_or_equal:today'],
             'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99', 'decimal:0,2'],
             'invoice_no' => ['nullable', 'string', 'max:50'],

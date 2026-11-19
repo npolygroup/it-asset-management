@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Support\AttachmentService;
 use App\Services\Support\ReferenceNumberGenerator;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -54,6 +55,19 @@ class DeviceService
 
             return $device;
         });
+    }
+
+    /**
+     * Register one device per line with the same shared details. All or nothing:
+     * any failure rolls back every device of the batch.
+     *
+     * @param  list<array{serial_number: string, asset_tag: ?string}>  $lines
+     * @return Collection<int, Device>
+     */
+    public function registerMany(User $actor, array $shared, array $lines, ?UploadedFile $image = null, ?UploadedFile $invoice = null): Collection
+    {
+        return DB::transaction(fn () => collect($lines)
+            ->map(fn (array $line) => $this->register($actor, array_merge($shared, $line), $image, $invoice)));
     }
 
     public function update(User $actor, Device $device, array $data, ?UploadedFile $image = null, ?UploadedFile $invoice = null): Device

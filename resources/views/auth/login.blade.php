@@ -4,7 +4,7 @@
         <p class="mt-1 text-sm text-brand-200">Sign in with your ITAMS username or email address.</p>
     </div>
 
-    <form method="POST" action="{{ route('login.store') }}" class="mt-7 space-y-5" x-data="{ reveal: false, busy: false }" @submit="busy = true">
+    <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4 short:mt-5 short:space-y-3.5" x-data="{ reveal: false, busy: false }" @submit="busy = true">
         @csrf
 
         @php($idError = $errors->first('identifier'))
@@ -55,7 +55,7 @@
         </button>
     </form>
 
-    <p class="mt-6 text-center text-xs text-brand-200/80">
+    <p class="mt-5 text-center text-xs text-brand-200/80 short:mt-4">
         Forgot your password? Contact the IT department to have it reset.
     </p>
 </x-layouts.guest>

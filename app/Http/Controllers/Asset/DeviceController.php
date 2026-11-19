@@ -188,7 +188,8 @@ class DeviceController extends Controller
         return redirect()->route('devices.index')->with('success', "Device {$device->asset_code} deleted.");
     }
 
-    private function formData(Request $request, Device $device): array
+    /** Dropdown data for the device forms (single, modal and bulk). */
+    public function formData(Request $request, Device $device): array
     {
         $user = $request->user();
 
