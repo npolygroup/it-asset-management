@@ -47,8 +47,11 @@
                 <h1 class="mt-2 text-[1.9rem] leading-tight font-semibold tracking-[-0.015em] !text-white">{{ $greeting }}, {{ $firstName }}</h1>
                 <p class="mt-1.5 text-sm text-brand-200">Figures cover {{ $scopeLabel }}{{ $filtered ? ', filtered' : '' }}.</p>
             </div>
+            <div class="flex flex-col items-start gap-4 lg:items-end">
+                <p class="text-xl font-bold tracking-[0.12em] text-white uppercase sm:text-2xl lg:text-right"
+                   style="text-shadow: 0 2px 12px rgba(0,0,0,.25)">IT Asset Management System</p>
             @if ($actions)
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-2 lg:justify-end">
                     @foreach ($actions as $i => [$label, $url, $icon, $click])
                         <a href="{{ $url }}" @if ($click) @click.prevent="{{ $click }}" @endif
                            @class([
@@ -61,6 +64,7 @@
                     @endforeach
                 </div>
             @endif
+            </div>
         </div>
     </section>
 

@@ -32,7 +32,7 @@ class UserService
         $orgIds = $this->assertGrantableOrganizations($actor, $data['organizations'] ?? []);
         $this->assertKeepsUserVisible($actor, $unitIds, $orgIds);
 
-        $generated = empty($data['password']) ? Str::password(14) : null;
+        $generated = empty($data['password']) ? $this->temporaryPassword() : null;
 
         $user = DB::transaction(function () use ($actor, $data, $roles, $unitIds, $orgIds, $generated) {
             $user = new User([
@@ -134,10 +134,19 @@ class UserService
             ->log(($active ? 'Activated' : 'Deactivated')." user {$user->username}");
     }
 
+    /** 6-character one-time password (letters + digits, no look-alikes); the user must change it at first login. */
+    private function temporaryPassword(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        $max = strlen($alphabet) - 1;
+
+        return implode('', array_map(fn () => $alphabet[random_int(0, $max)], range(1, 6)));
+    }
+
     /** @return string the one-time temporary password */
     public function resetPassword(User $actor, User $user): string
     {
-        $temporary = Str::password(14);
+        $temporary = $this->temporaryPassword();
 
         $user->forceFill([
             'password' => $temporary,

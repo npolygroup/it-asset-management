@@ -14,7 +14,7 @@ class UserManagementTest extends TestCase
     {
         return array_merge([
             'name' => 'New Officer',
-            'username' => 'newofficer',
+            'username' => '10234',
             'email' => 'newofficer@example.com',
             'is_active' => '1',
             'roles' => [Role::findByName('it-officer')->id],
@@ -47,6 +47,16 @@ class UserManagementTest extends TestCase
         $this->actingAs($admin)->post(route('admin.users.reset-password', $stranger))->assertForbidden();
     }
 
+    public function test_username_must_be_a_numeric_staff_id(): void
+    {
+        $admin = $this->makeUser('super-admin');
+
+        $this->actingAs($admin)->post(route('admin.users.store'), $this->payload(['username' => 'jdoe']))
+            ->assertSessionHasErrors('username');
+        $this->actingAs($admin)->post(route('admin.users.store'), $this->payload(['password' => 'abc', 'password_confirmation' => 'abc']))
+            ->assertSessionHasErrors('password');
+    }
+
     public function test_unit_admin_creates_user_in_own_unit_with_one_time_temporary_password(): void
     {
         [, $unitA] = $this->orgWithTwoUnits();
@@ -54,8 +64,9 @@ class UserManagementTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('admin.users.store'), $this->payload(['units' => [$unitA->id]]));
 
-        $user = User::where('username', 'newofficer')->firstOrFail();
+        $user = User::where('username', '10234')->firstOrFail();
         $response->assertRedirect(route('admin.users.show', $user))->assertSessionHas('temporary_password');
+        $this->assertSame(6, strlen(session('temporary_password')));
         $this->assertTrue($user->hasRole('it-officer'));
         $this->assertTrue($user->must_change_password);
         $this->assertSame([$unitA->id], $user->units->pluck('id')->all());
@@ -75,7 +86,7 @@ class UserManagementTest extends TestCase
             ]))->assertSessionHasErrors('roles');
         }
 
-        $this->assertDatabaseMissing('users', ['username' => 'newofficer']);
+        $this->assertDatabaseMissing('users', ['username' => '10234']);
     }
 
     public function test_unit_admin_cannot_grant_access_to_another_unit_or_an_organization(): void
@@ -89,7 +100,7 @@ class UserManagementTest extends TestCase
         $this->actingAs($admin)->post(route('admin.users.store'), $this->payload(['units' => [$unitA->id], 'organizations' => [$org->id]]))
             ->assertSessionHasErrors('organizations');
 
-        $this->assertDatabaseMissing('users', ['username' => 'newofficer']);
+        $this->assertDatabaseMissing('users', ['username' => '10234']);
     }
 
     public function test_non_super_admin_must_grant_at_least_one_unit_in_scope(): void
@@ -175,7 +186,7 @@ class UserManagementTest extends TestCase
             'remember_token' => 'injected',
         ]));
 
-        $user = User::where('username', 'newofficer')->firstOrFail();
+        $user = User::where('username', '10234')->firstOrFail();
         $this->assertTrue($user->must_change_password);
         $this->assertNotSame('injected', $user->remember_token);
     }
