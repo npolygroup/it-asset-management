@@ -243,7 +243,6 @@
             </div>
         </div>
     </section>
-
     {{-- Secondary figures --}}
     <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-dash.stat label="Organizations" :value="number_format($kpis['organizations'])" icon="building" tone="brand" />
