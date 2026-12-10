@@ -246,6 +246,7 @@
                 @endif
             </div>
         </div>
+        
     </section>
 
     {{-- Secondary figures --}}
