@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    {{-- Restore the collapsed sidebar before first paint so the layout doesn't jump. --}}
+    <script nonce="{{ Vite::cspNonce() }}">try { if (localStorage.getItem('itams:rail') === 'collapsed') document.documentElement.dataset.rail = 'collapsed'; } catch (e) {}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="app-backdrop h-full" x-data="{ sidebar: false }">
@@ -15,10 +17,10 @@
 
     <x-sidebar />
 
-    <div class="lg:pl-64">
+    <div class="transition-[padding] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] lg:pl-[296px] rail:pl-[108px]">
         <x-header :breadcrumbs="$breadcrumbs" />
 
-        <main class="px-4 py-6 sm:px-6 lg:px-8">
+        <main class="px-4 pt-4 pb-6 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-7xl">
                 {{ $slot }}
             </div>

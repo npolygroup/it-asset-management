@@ -4,7 +4,7 @@
         <p class="mt-1 text-sm text-brand-200">Sign in with your ITAMS username or email address.</p>
     </div>
 
-    <form method="POST" action="{{ route('login.store') }}" class="mt-7 space-y-5" x-data="{ reveal: false, busy: false }" @submit="busy = true">
+    <form method="POST" action="{{ route('login.store') }}" class="mt-6 space-y-4 short:mt-5 short:space-y-3.5" x-data="{ reveal: false, busy: false }" @submit="busy = true">
         @csrf
 
         @php($idError = $errors->first('identifier'))
@@ -15,7 +15,7 @@
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
                 </span>
                 <input id="identifier" name="identifier" type="text" value="{{ old('identifier') }}" required autofocus
-                       autocomplete="username" maxlength="150" placeholder="e.g. jdoe"
+                       autocomplete="username" maxlength="150" placeholder="e.g. 10234"
                        @if ($idError) aria-invalid="true" aria-describedby="identifier_error" @endif
                        class="auth-input pl-10 {{ $idError ? 'is-invalid' : '' }}">
             </div>
@@ -55,7 +55,7 @@
         </button>
     </form>
 
-    <p class="mt-6 text-center text-xs text-brand-200/80">
+    <p class="mt-5 text-center text-xs text-brand-200/80 short:mt-4">
         Forgot your password? Contact the IT department to have it reset.
     </p>
 </x-layouts.guest>

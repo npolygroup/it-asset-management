@@ -162,8 +162,8 @@ return [
     */
     // Groups ("children") collapse in the sidebar; a group with no visible child is hidden.
     'menu' => [
-        ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'home', 'permission' => 'dashboard.view'],
-        ['label' => 'Asset management', 'key' => 'assets', 'icon' => 'cpu', 'children' => [
+        ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'home', 'tone' => 'orange', 'section' => 'Workspace', 'permission' => 'dashboard.view'],
+        ['label' => 'Asset management', 'key' => 'assets', 'icon' => 'cpu', 'tone' => 'blue', 'section' => 'Workspace', 'children' => [
             ['label' => 'Devices', 'route' => 'devices.index', 'permission' => 'device.view'],
             ['label' => 'Item stock', 'route' => 'stock.index', 'permission' => 'stock.view'],
             ['label' => 'Handover', 'route' => 'handovers.index', 'permission' => 'handover.view'],
@@ -171,9 +171,9 @@ return [
             ['label' => 'Maintenance', 'route' => 'maintenance.index', 'permission' => 'maintenance.view'],
             ['label' => 'Asset history', 'route' => 'history.index', 'permission' => 'history.view'],
         ]],
-        ['label' => 'Employees', 'route' => 'employees.index', 'icon' => 'id-card', 'permission' => 'employee.view'],
-        ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'chart', 'permission' => 'report.view'],
-        ['label' => 'Setup', 'key' => 'setup', 'icon' => 'cog', 'children' => [
+        ['label' => 'Employees', 'route' => 'employees.index', 'icon' => 'id-card', 'tone' => 'green', 'section' => 'Workspace', 'permission' => 'employee.view'],
+        ['label' => 'Reports', 'route' => 'reports.index', 'icon' => 'chart', 'tone' => 'teal', 'section' => 'Workspace', 'permission' => 'report.view'],
+        ['label' => 'Setup', 'key' => 'setup', 'icon' => 'cog', 'tone' => 'violet', 'section' => 'Administration', 'children' => [
             ['label' => 'Organizations', 'route' => 'organizations.index', 'permission' => 'organization.manage'],
             ['label' => 'Units', 'route' => 'units.index', 'permission' => 'unit.manage'],
             ['label' => 'Departments', 'route' => 'departments.index', 'permission' => 'department.manage'],
@@ -183,7 +183,7 @@ return [
             ['label' => 'Suppliers', 'route' => 'suppliers.index', 'permission' => 'device-category.manage'],
             ['label' => 'System settings', 'route' => 'admin.settings.index', 'permission' => 'settings.manage'],
         ]],
-        ['label' => 'User management', 'key' => 'users', 'icon' => 'shield', 'children' => [
+        ['label' => 'User management', 'key' => 'users', 'icon' => 'shield', 'tone' => 'rose', 'section' => 'Administration', 'children' => [
             ['label' => 'Users', 'route' => 'admin.users.index', 'permission' => 'user.view'],
             ['label' => 'Roles & permissions', 'route' => 'admin.roles.index', 'permission' => 'role.manage'],
             ['label' => 'Activity logs', 'route' => 'admin.activity-logs.index', 'permission' => 'activity-log.view'],

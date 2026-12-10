@@ -6,6 +6,7 @@
 <x-layouts.app title="Devices" :breadcrumbs="['Asset management' => null, 'Devices' => null]">
     <x-ui.page-header title="Devices" description="Every registered IT asset in the units you can access.">
         @can('create', App\Models\Device::class)
+            <x-ui.button variant="secondary" :href="route('devices.bulk.create')" icon="copy">Bulk register</x-ui.button>
             <x-ui.button :href="route('devices.create')" icon="plus" @click.prevent="$dispatch('open-device-modal', { mode: 'create' })">Register device</x-ui.button>
         @endcan
     </x-ui.page-header>

@@ -36,11 +36,18 @@ class UserRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->route('user')?->id;
+        $target = $this->route('user');
+        $userId = $target?->id;
+
+        // Usernames are staff / employee IDs (digits only). Existing non-numeric
+        // usernames (e.g. the seeded super admin) stay valid as long as they are not changed.
+        $usernameFormat = $target !== null && $this->input('username') === $target->username
+            ? 'alpha_dash:ascii'
+            : 'digits_between:1,50';
 
         return [
             'name' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'alpha_dash:ascii', 'min:3', 'max:50', Rule::unique('users', 'username')->ignore($userId)],
+            'username' => ['required', $usernameFormat, 'max:50', Rule::unique('users', 'username')->ignore($userId)],
             'email' => ['required', 'email:rfc', 'max:150', Rule::unique('users', 'email')->ignore($userId)],
             'employee_id' => [
                 'nullable', 'integer',
@@ -53,7 +60,7 @@ class UserRequest extends FormRequest
                 },
             ],
             'is_active' => ['boolean'],
-            'password' => $userId === null ? ['nullable', 'confirmed', Password::defaults()] : ['prohibited'],
+            'password' => $userId === null ? ['nullable', 'confirmed', 'string', 'size:6'] : ['prohibited'],
             'roles' => ['required', 'array', 'min:1'],
             'roles.*' => ['integer', 'distinct'],
             'units' => ['nullable', 'array'],
@@ -65,6 +72,6 @@ class UserRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['employee_id' => 'linked employee'];
+        return ['employee_id' => 'linked employee', 'username' => 'staff / employee ID', 'password' => 'temporary password'];
     }
 }

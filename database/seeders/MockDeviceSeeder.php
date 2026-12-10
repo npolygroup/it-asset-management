@@ -9,7 +9,6 @@ use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Asset\DeviceService;
-use App\Services\Asset\StockService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,11 +16,11 @@ use Illuminate\Database\Seeder;
  *   php artisan db:seed --class=MockDeviceSeeder
  *
  * Registers sample devices in every active unit through DeviceService (so asset IDs,
- * history and audit logs are real) and receives sample stock of quantity items.
+ * history and audit logs are real). Item stock is NOT seeded — it starts empty.
  */
 class MockDeviceSeeder extends Seeder
 {
-    public function run(DeviceService $devices, StockService $stock): void
+    public function run(DeviceService $devices): void
     {
         if (app()->isProduction()) {
             $this->command?->error('MockDeviceSeeder refused to run in production.');
@@ -68,14 +67,9 @@ class MockDeviceSeeder extends Seeder
                     $devices->changeStatus($actor, $device, DeviceStatus::Damaged, 'Mock data: paper feed broken');
                 }
             }
-
-            foreach (['LBG' => 15, 'KBD' => 20, 'MOU' => 25, 'PEN' => 10] as $code => $qty) {
-                if ($category = $cat($code)) {
-                    $stock->receive($actor, $unit, $category, $qty, 'Mock opening stock');
-                }
-            }
         }
 
-        $this->command?->info("Registered {$count} mock devices and opening stock in ".Unit::active()->count().' units.');
+        // Stock of quantity items deliberately starts empty — receive it through the UI.
+        $this->command?->info("Registered {$count} mock devices in ".Unit::active()->count().' units.');
     }
 }

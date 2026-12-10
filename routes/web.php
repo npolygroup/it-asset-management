@@ -10,6 +10,7 @@ use App\Http\Controllers\Transaction\TakeoverController;
 use App\Http\Controllers\Asset\DeviceController;
 use App\Http\Controllers\Asset\MaintenanceController;
 use App\Http\Controllers\Asset\StockController;
+use App\Http\Controllers\Asset\BulkDeviceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\DashboardController;
@@ -43,6 +44,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', DashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
 
         // ---- Asset management --------------------------------------------
+        // Before the resource route so "bulk" is not taken as a {device} id.
+        Route::get('devices/bulk', [BulkDeviceController::class, 'create'])->name('devices.bulk.create');
+        Route::post('devices/bulk', [BulkDeviceController::class, 'store'])->middleware('throttle:uploads')->name('devices.bulk.store');
         Route::patch('devices/{device}/status', [DeviceController::class, 'changeStatus'])->name('devices.status');
         Route::resource('devices', DeviceController::class)->middlewareFor(['store', 'update'], 'throttle:uploads');
 
